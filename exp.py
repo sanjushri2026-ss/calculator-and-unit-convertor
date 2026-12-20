@@ -1,235 +1,244 @@
-import csv
-import os
-from datetime import datetime
-from collections import defaultdict
 
-FILE_NAME = "expenses.csv"
-FIELDNAMES = ["date", "category", "description", "amount"]
-
-
-def create_file():
-    if not os.path.exists(FILE_NAME):
-        with open(FILE_NAME, "w", newline="", encoding="utf-8") as file:
-            writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
-            writer.writeheader()
-
-
-def read_expenses():
-    create_file()
-    expenses = []
-
-    with open(FILE_NAME, "r", newline="", encoding="utf-8") as file:
-        reader = csv.DictReader(file)
-
-        for row in reader:
-            try:
-                datetime.strptime(row["date"], "%Y-%m-%d")
-
-                amount = float(row["amount"])
-                if amount <= 0:
-                    continue
-
-                category = row["category"].strip()
-                description = row["description"].strip()
-
-                if not category or not description:
-                    continue
-
-                expenses.append({
-                    "date": row["date"],
-                    "category": category,
-                    "description": description,
-                    "amount": amount
-                })
-
-            except (ValueError, TypeError, KeyError):
-                print("Skipping invalid expense record.")
-
-    return expenses
-
-
-def save_expense(expense):
-    create_file()
-
-    with open(FILE_NAME, "a", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
-        writer.writerow(expense)
-
-
-def add_expense():
-    print("\n--- Add Expense ---")
-
-    while True:
-        date_text = input("Date (YYYY-MM-DD): ")
-
-        try:
-            datetime.strptime(date_text, "%Y-%m-%d")
-            break
-        except ValueError:
-            print("Invalid date. Please enter YYYY-MM-DD.")
-
-    category = input("Category: ").strip()
-
-    while not category:
-        print("Category cannot be empty.")
-        category = input("Category: ").strip()
-
-    description = input("Description: ").strip()
-
-    while not description:
-        print("Description cannot be empty.")
-        description = input("Description: ").strip()
-
-    while True:
-        try:
-            amount = float(input("Amount: ₹"))
-
-            if amount <= 0:
-                print("Amount must be greater than zero.")
-                continue
-
-            break
-
-        except ValueError:
-            print("Please enter a valid amount.")
-
-    expense = {
-        "date": date_text,
-        "category": category,
-        "description": description,
-        "amount": amount
-    }
-
-    save_expense(expense)
-
-    print("\nExpense added successfully!")
-
-
-def view_expenses(expenses=None):
-    print("\n--- Expense Records ---")
-
-    if expenses is None:
-        expenses = read_expenses()
-
-    if not expenses:
-        print("No expenses found.")
-        return
-
-    print(f"{'Date':<12} {'Category':<15} {'Description':<25} {'Amount':>12}")
-    print("-" * 68)
-
-    for item in expenses:
-        print(
-            f"{item['date']:<12} "
-            f"{item['category']:<15} "
-            f"{item['description'][:24]:<25} "
-            f"{item['amount']:>12.2f}"
-        )
-
-    total = sum(item["amount"] for item in expenses)
-
-    print("-" * 68)
-    print(f"Total Expenses: ₹{total:.2f}")
-
-
-def filter_expenses():
-    expenses = read_expenses()
-
-    if not expenses:
-        print("No expenses available.")
-        return
-
-    print("\n1. Filter by Category")
-    print("2. Filter by Date")
-
-    choice = input("Enter your choice: ")
-
-    if choice == "1":
-        category = input("Enter category: ").strip().lower()
-
-        filtered = [
-            e for e in expenses
-            if e["category"].lower() == category
-        ]
-
-    elif choice == "2":
-        date_text = input("Enter date (YYYY-MM-DD): ")
-
-        try:
-            datetime.strptime(date_text, "%Y-%m-%d")
-        except ValueError:
-            print("Invalid date format.")
-            return
-
-        filtered = [
-            e for e in expenses
-            if e["date"] == date_text
-        ]
-
-    else:
-        print("Invalid choice.")
-        return
-
-    view_expenses(filtered)
-
-
-def category_summary():
-    expenses = read_expenses()
-
-    if not expenses:
-        print("No expenses available.")
-        return
-
-    totals = defaultdict(float)
-
-    for expense in expenses:
-        totals[expense["category"]] += expense["amount"]
-
-    print("\n--- Category Summary ---")
-    print(f"{'Category':<20} {'Total (₹)':>15}")
-    print("-" * 37)
-
-    for category, total in sorted(totals.items()):
-        print(f"{category:<20} {total:>15.2f}")
-
-    grand_total = sum(totals.values())
-
-    print("-" * 37)
-    print(f"{'Grand Total':<20} {grand_total:>15.2f}")
-
-
-def main():
-    create_file()
-
-    while True:
-        print("\n========== EXPENSE TRACKER ==========")
-        print("1. Add Expense")
-        print("2. View All Expenses")
-        print("3. Filter Expenses")
-        print("4. Category Summary")
-        print("5. Exit")
-
-        choice = input("\nEnter your choice (1-5): ")
-
-        if choice == "1":
-            add_expense()
-
-        elif choice == "2":
-            view_expenses()
-
-        elif choice == "3":
-            filter_expenses()
-
-        elif choice == "4":
-            category_summary()
-
-        elif choice == "5":
-            print("Thank you for using Expense Tracker!")
-            break
+# Interactive Calculator and Unit Converter
+
+# Function 1: Arithmetic Calculator
+def calculator():
+    print("\n--- ARITHMETIC CALCULATOR ---")
+    print("1. Addition (+)")
+    print("2. Subtraction (-)")
+    print("3. Multiplication (*)")
+    print("4. Division (/)")
+    print("5. Modulus (%)")
+
+    try:
+        choice = int(input("Enter your choice: "))
+
+        num1 = float(input("Enter first number: "))
+        num2 = float(input("Enter second number: "))
+
+        if choice == 1:
+            print("Result:", num1 + num2)
+
+        elif choice == 2:
+            print("Result:", num1 - num2)
+
+        elif choice == 3:
+            print("Result:", num1 * num2)
+
+        elif choice == 4:
+            if num2 == 0:
+                print("Error: Division by zero is not allowed.")
+            else:
+                print("Result:", num1 / num2)
+
+        elif choice == 5:
+            if num2 == 0:
+                print("Error: Modulus by zero is not allowed.")
+            else:
+                print("Result:", num1 % num2)
 
         else:
-            print("Invalid choice. Please try again.")
+            print("Invalid choice!")
+
+    except ValueError:
+        print("Please enter valid numbers!")
 
 
+# Function 2: Currency Converter
+def currency_converter():
+
+    print("\n--- CURRENCY CONVERTER ---")
+
+    # Sample exchange rates relative to INR
+    rates = {
+        "INR": 1.0,
+        "USD": 0.0117,
+        "EUR": 0.0108,
+        "GBP": 0.0092
+    }
+
+    print("Available currencies: INR, USD, EUR, GBP")
+
+    from_currency = input("Convert from: ").upper()
+    to_currency = input("Convert to: ").upper()
+
+    try:
+        amount = float(input("Enter amount: "))
+
+        if from_currency not in rates or to_currency not in rates:
+            print("Invalid currency!")
+            return
+
+        if amount < 0:
+            print("Amount cannot be negative!")
+            return
+
+        # Convert source currency into INR
+        amount_in_inr = amount / rates[from_currency]
+
+        # Convert INR into target currency
+        result = amount_in_inr * rates[to_currency]
+
+        print(f"Converted Amount: {result:.2f} {to_currency}")
+
+    except ValueError:
+        print("Please enter a valid amount!")
+
+
+# Function 3: Length Converter
+def length_converter():
+
+    print("\n--- LENGTH CONVERTER ---")
+
+    print("1. Meter to Kilometer")
+    print("2. Kilometer to Meter")
+    print("3. Meter to Centimeter")
+    print("4. Centimeter to Meter")
+
+    try:
+        choice = int(input("Enter your choice: "))
+        value = float(input("Enter value: "))
+
+        if value < 0:
+            print("Value cannot be negative!")
+            return
+
+        if choice == 1:
+            result = value / 1000
+            print("Result:", result, "km")
+
+        elif choice == 2:
+            result = value * 1000
+            print("Result:", result, "m")
+
+        elif choice == 3:
+            result = value * 100
+            print("Result:", result, "cm")
+
+        elif choice == 4:
+            result = value / 100
+            print("Result:", result, "m")
+
+        else:
+            print("Invalid choice!")
+
+    except ValueError:
+        print("Please enter valid input!")
+
+
+# Function 4: Weight Converter
+def weight_converter():
+
+    print("\n--- WEIGHT CONVERTER ---")
+
+    print("1. Kilogram to Gram")
+    print("2. Gram to Kilogram")
+    print("3. Kilogram to Pound")
+    print("4. Pound to Kilogram")
+
+    try:
+        choice = int(input("Enter your choice: "))
+        value = float(input("Enter value: "))
+
+        if value < 0:
+            print("Value cannot be negative!")
+            return
+
+        if choice == 1:
+            result = value * 1000
+            print("Result:", result, "grams")
+
+        elif choice == 2:
+            result = value / 1000
+            print("Result:", result, "kg")
+
+        elif choice == 3:
+            result = value * 2.20462
+            print("Result:", result, "pounds")
+
+        elif choice == 4:
+            result = value / 2.20462
+            print("Result:", result, "kg")
+
+        else:
+            print("Invalid choice!")
+
+    except ValueError:
+        print("Please enter valid input!")
+
+
+# Function 5: Temperature Converter
+def temperature_converter():
+
+    print("\n--- TEMPERATURE CONVERTER ---")
+
+    print("1. Celsius to Fahrenheit")
+    print("2. Fahrenheit to Celsius")
+
+    try:
+        choice = int(input("Enter your choice: "))
+        value = float(input("Enter temperature: "))
+
+        if choice == 1:
+            result = (value * 9/5) + 32
+            print("Result:", round(result, 2), "°F")
+
+        elif choice == 2:
+            result = (value - 32) * 5/9
+            print("Result:", round(result, 2), "°C")
+
+        else:
+            print("Invalid choice!")
+
+    except ValueError:
+        print("Please enter valid input!")
+
+
+# Main Menu
+def main():
+
+    while True:
+
+        print("\n================================")
+        print(" INTERACTIVE CALCULATOR")
+        print("================================")
+
+        print("1. Arithmetic Calculator")
+        print("2. Currency Converter")
+        print("3. Length Converter")
+        print("4. Weight Converter")
+        print("5. Temperature Converter")
+        print("6. Exit")
+
+        try:
+            choice = int(input("\nEnter your choice: "))
+
+            if choice == 1:
+                calculator()
+
+            elif choice == 2:
+                currency_converter()
+
+            elif choice == 3:
+                length_converter()
+
+            elif choice == 4:
+                weight_converter()
+
+            elif choice == 5:
+                temperature_converter()
+
+            elif choice == 6:
+                print("Thank you for using the calculator!")
+                break
+
+            else:
+                print("Invalid choice! Select between 1 and 6.")
+
+        except ValueError:
+            print("Please enter a valid menu number!")
+
+
+# Start the program
 if __name__ == "__main__":
     main()
